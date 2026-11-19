@@ -23,6 +23,12 @@ enum Route {
     /// Address Route for verifying the sender at an existing Address with their NIN.
     case verifyNIN(addressId: String)
     
+    /// Route for checking an address with the carrier before booking (APPS-1495).
+    case validateAddress(addressId: String)
+    
+    /// Route for recording the customer's answer to an address check.
+    case addressValidationChoice(addressId: String)
+    
     /// Route for fetching list of countries valid on TShip.
     case countries
     
@@ -153,6 +159,12 @@ enum Route {
             
         case .verifyNIN(let addressId):
             return "/addresses/\(addressId)/verify-nin"
+            
+        case .validateAddress(let addressId):
+            return "/addresses/\(addressId)/validate"
+            
+        case .addressValidationChoice(let addressId):
+            return "/addresses/\(addressId)/validation-choice"
             
         case .countries:
             return "/countries"
