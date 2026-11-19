@@ -132,6 +132,33 @@ class AddresssesRemote: NetworkService {
         }
     }
     
+    /// Checks a saved address with the carrier without changing it.
+    func validateAddress(addressId: String, runCompletionOnUIThread: Bool, completion: @escaping(Result<AddressValidationResponse, Error>) -> Void){
+        // The API expects a JSON body on this POST, even an empty one.
+        self.request(route: Route.validateAddress(addressId: addressId), method: Method.post, requestBody: [:], runCompletionOnUIThread: runCompletionOnUIThread) {
+            (result: Result<GenericTShipResponse<AddressValidationResponse>, Error>) in
+            switch(result) {
+            case .success(let response):
+                completion(.success(response.data))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+    
+    /// Records the customer's answer to an address check and returns the saved address.
+    func setAddressValidationChoice(addressId: String, choice: AddressValidationChoice, runCompletionOnUIThread: Bool, completion: @escaping(Result<Address, Error>) -> Void){
+        self.request(route: Route.addressValidationChoice(addressId: addressId), method: Method.post, requestBody: AddressValidationChoiceRequest(choice: choice).toDict(), runCompletionOnUIThread: runCompletionOnUIThread) {
+            (result: Result<GenericTShipResponse<Address>, Error>) in
+            switch(result) {
+            case .success(let response):
+                completion(.success(response.data))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+    
     /// This deletes an Address previously created on the TShip API.
     /// - Parameters:
     ///   - addressId: Unique id used to identify the address.

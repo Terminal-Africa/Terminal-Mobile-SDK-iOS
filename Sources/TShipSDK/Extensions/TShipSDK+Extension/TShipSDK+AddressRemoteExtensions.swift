@@ -70,6 +70,27 @@ public extension TShipSDK {
         addressesRemote.verifyNIN(addressId: addressId, nin: nin, runCompletionOnUIThread: runCompletionOnUIThread, completion: completion)
     }
     
+    /// Checks a saved address with the carrier before a shipment is booked with it. The address is not changed.
+    /// A carrier that does not answer in about 5 seconds gives ``AddressValidationResult/inconclusive``, not an error.
+    /// - Parameters:
+    ///   - addressId: Unique id used to identify the address.
+    ///   - runCompletionOnUIThread: Boolean indicating whether the completion handler should be run on the UI or background thread.
+    ///   - completion: The completion handler to call with the check's answer or an error.
+    func validateAddress(addressId: String, runCompletionOnUIThread: Bool = true, completion: @escaping(Result<AddressValidationResponse, Error>) -> Void){
+        addressesRemote.validateAddress(addressId: addressId, runCompletionOnUIThread: runCompletionOnUIThread, completion: completion)
+    }
+    
+    /// Records the customer's answer to an address check. ``AddressValidationChoice/applied`` writes the suggested
+    /// address onto the address; ``AddressValidationChoice/kept`` keeps it as entered. Address fields are never sent.
+    /// - Parameters:
+    ///   - addressId: Unique id used to identify the address.
+    ///   - choice: The customer's answer.
+    ///   - runCompletionOnUIThread: Boolean indicating whether the completion handler should be run on the UI or background thread.
+    ///   - completion: The completion handler to call with the saved address or an error.
+    func setAddressValidationChoice(addressId: String, choice: AddressValidationChoice, runCompletionOnUIThread: Bool = true, completion: @escaping(Result<Address, Error>) -> Void){
+        addressesRemote.setAddressValidationChoice(addressId: addressId, choice: choice, runCompletionOnUIThread: runCompletionOnUIThread, completion: completion)
+    }
+    
     /// This deletes an Address previously created on the TShip API.
     /// - Parameters:
     ///   - addressId: Unique id used to identify the address.

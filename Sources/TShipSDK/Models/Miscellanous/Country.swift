@@ -29,6 +29,10 @@ public struct Country: Codable, Equatable {
     /// The details about the timezones that are in the country.
     public let timezones: [Timezone]
     
+    /// Whether addresses in this country are checked by the carrier before booking. Where they are,
+    /// state and city may be typed as well as picked from the lists. False if the API does not say.
+    public let addressValidationSupported: Bool
+    
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.isoCode = (try? container.decode(String.self, forKey: .isoCode)) ?? ""
@@ -39,11 +43,13 @@ public struct Country: Codable, Equatable {
         self.latitude = (try? container.decode(String.self, forKey: .latitude)) ?? ""
         self.longitude = (try? container.decode(String.self, forKey: .longitude)) ?? ""
         self.timezones = (try? container.decode([Timezone].self, forKey: .timezones)) ?? []
+        self.addressValidationSupported = (try? container.decode(Bool.self, forKey: .addressValidationSupported)) ?? false
     }
     
     private enum CodingKeys : String, CodingKey {
         case phoneCode = "phonecode"
         case isoCode, name, flag, currency, latitude, longitude, timezones
+        case addressValidationSupported = "address_validation_supported"
     }
     
 }
