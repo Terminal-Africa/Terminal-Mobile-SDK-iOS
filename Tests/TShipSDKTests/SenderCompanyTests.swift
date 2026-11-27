@@ -7,41 +7,45 @@ final class SenderCompanyTests: XCTestCase {
         return try JSONDecoder().decode(Address.self, from: Data(json.utf8))
     }
 
-    func testAddressWithoutCompanyFieldsHasNoCompany() throws {
+    func testAddressWithoutCompanyNameHasNoCompany() throws {
         let address = try decodeAddress(#"{"address_id":"AD-1","country":"NG"}"#)
         XCTAssertNil(address.companyName)
-        XCTAssertNil(address.companyRcNumber)
     }
 
-    func testAddressDecodesCompanyFields() throws {
-        let address = try decodeAddress(#"{"address_id":"AD-1","country":"NG","company_name":"Terminal Africa Ltd","company_rc_number":"RC123456"}"#)
+    func testAddressDecodesCompanyName() throws {
+        let address = try decodeAddress(#"{"address_id":"AD-1","country":"GB","company_name":"Terminal Africa Ltd"}"#)
         XCTAssertEqual(address.companyName, "Terminal Africa Ltd")
-        XCTAssertEqual(address.companyRcNumber, "RC123456")
+    }
+
+    func testAddressIgnoresLegacyRcNumber() throws {
+        let address = try decodeAddress(#"{"address_id":"AD-1","company_name":"Old Co","company_rc_number":"RC1"}"#)
+        XCTAssertEqual(address.companyName, "Old Co")
     }
 
     func testAddressesWithDifferentCompaniesAreNotEqual() throws {
-        let withCompany = try decodeAddress(#"{"address_id":"AD-1","company_rc_number":"RC1"}"#)
+        let withCompany = try decodeAddress(#"{"address_id":"AD-1","company_name":"Old Co"}"#)
         let withoutCompany = try decodeAddress(#"{"address_id":"AD-1"}"#)
         XCTAssertNotEqual(withCompany, withoutCompany)
     }
 
-    func testRequestLeavesRcNumberOutByDefault() {
+    func testRequestLeavesCompanyNameOutByDefault() {
         let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").build()
+        XCTAssertNil(body["company_name"])
         XCTAssertNil(body["company_rc_number"])
     }
 
-    func testRequestSendsEmptyRcNumberToRemoveIt() {
-        let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").withCompanyRcNumber("").build()
-        XCTAssertEqual(body["company_rc_number"] as? String, "")
+    func testRequestSendsEmptyCompanyNameToRemoveIt() {
+        let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").withCompanyName("").build()
+        XCTAssertEqual(body["company_name"] as? String, "")
     }
 
-    func testRequestSendsTrimmedRcNumber() {
-        let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").withCompanyRcNumber("  RC123456 ").build()
-        XCTAssertEqual(body["company_rc_number"] as? String, "RC123456")
+    func testRequestSendsTrimmedCompanyName() {
+        let body = AddressRequest(city: "London", state: "England", country: "GB").withCompanyName("  Adunni Fashion Ltd ").build()
+        XCTAssertEqual(body["company_name"] as? String, "Adunni Fashion Ltd")
     }
 
-    func testRequestWithNilRcNumberLeavesItOut() {
-        let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").withCompanyRcNumber(nil).build()
-        XCTAssertNil(body["company_rc_number"])
+    func testRequestWithNilCompanyNameLeavesItOut() {
+        let body = AddressRequest(city: "Ikeja", state: "Lagos", country: "NG").withCompanyName(nil).build()
+        XCTAssertNil(body["company_name"])
     }
 }

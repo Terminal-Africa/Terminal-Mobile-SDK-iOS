@@ -66,12 +66,10 @@ public struct Address: Codable, Equatable {
     /// Details of the identity verification attached to this address, if any.
     public let identity: AddressIdentity?
     
-    /// Name of the company the sender at this address ships as. Set by the API from a verified RC number; never sent by clients.
+    /// Name of the company the sender at this address ships as, typed by the customer. Printed on the waybill and
+    /// commercial invoice; never verified. Only read from a sender (pickup) address.
     public let companyName: String?
-    
-    /// The company's RC (Corporate Affairs Commission registration) number. Only Nigerian sender addresses carry one.
-    public let companyRcNumber: String?
-    
+
     /// The parts of the address's metadata the SDK reads, such as its stored address check.
     public let metadata: AddressMetadata?
     
@@ -90,7 +88,6 @@ public struct Address: Codable, Equatable {
         case isVerified = "verified"
         case verifiedAt = "verified_at"
         case companyName = "company_name"
-        case companyRcNumber = "company_rc_number"
         case metadata
         case city, identity, country , email, line1, line2, state, coordinates, alias, type
     }
@@ -121,11 +118,10 @@ public struct Address: Codable, Equatable {
         self.verifiedAt = try? container.decodeIfPresent(String.self, forKey: .verifiedAt)
         self.identity = try? container.decodeIfPresent(AddressIdentity.self, forKey: .identity)
         self.companyName = try? container.decodeIfPresent(String.self, forKey: .companyName)
-        self.companyRcNumber = try? container.decodeIfPresent(String.self, forKey: .companyRcNumber)
         self.metadata = try? container.decodeIfPresent(AddressMetadata.self, forKey: .metadata)
     }
     
-    init(addressId: String, firstName: String, lastName: String, email: String, line1: String, line2: String, phoneNumber: String, altPhoneNumber: String, state: String, zipCode: String, isResidential: Bool, tShopId: String, coordinates: Coordinates, alias: String, createdAt: String, updatedAt: String, country: String, city: String, isDefaultAddress: Bool, type: AddressType, isVerified: Bool = false, verifiedAt: String? = nil, identity: AddressIdentity? = nil, companyName: String? = nil, companyRcNumber: String? = nil, metadata: AddressMetadata? = nil){
+    init(addressId: String, firstName: String, lastName: String, email: String, line1: String, line2: String, phoneNumber: String, altPhoneNumber: String, state: String, zipCode: String, isResidential: Bool, tShopId: String, coordinates: Coordinates, alias: String, createdAt: String, updatedAt: String, country: String, city: String, isDefaultAddress: Bool, type: AddressType, isVerified: Bool = false, verifiedAt: String? = nil, identity: AddressIdentity? = nil, companyName: String? = nil, metadata: AddressMetadata? = nil){
         self.addressId = addressId
         self.firstName = firstName
         self.lastName = lastName
@@ -150,12 +146,11 @@ public struct Address: Codable, Equatable {
         self.verifiedAt = verifiedAt
         self.identity = identity
         self.companyName = companyName
-        self.companyRcNumber = companyRcNumber
         self.metadata = metadata
     }
     
     public static func == (lhs: Address, rhs: Address) -> Bool {
-        return lhs.addressId == rhs.addressId && lhs.city == rhs.city && lhs.country == rhs.country && lhs.firstName == rhs.firstName && lhs.lastName == rhs.lastName && lhs.email == rhs.email && lhs.line1 == rhs.line1 && lhs.line2 == rhs.line2 && lhs.phoneNumber == rhs.phoneNumber && lhs.altPhoneNumber == rhs.altPhoneNumber && lhs.state == rhs.state && lhs.zipCode == rhs.zipCode && lhs.isResidential == rhs.isResidential && lhs.tShopId == rhs.tShopId && lhs.alias == rhs.alias && lhs.updatedAt == rhs.updatedAt && lhs.createdAt == rhs.createdAt && lhs.isDefaultAddress == rhs.isDefaultAddress && lhs.isVerified == rhs.isVerified && lhs.verifiedAt == rhs.verifiedAt && lhs.identity == rhs.identity && lhs.companyName == rhs.companyName && lhs.companyRcNumber == rhs.companyRcNumber && lhs.metadata == rhs.metadata
+        return lhs.addressId == rhs.addressId && lhs.city == rhs.city && lhs.country == rhs.country && lhs.firstName == rhs.firstName && lhs.lastName == rhs.lastName && lhs.email == rhs.email && lhs.line1 == rhs.line1 && lhs.line2 == rhs.line2 && lhs.phoneNumber == rhs.phoneNumber && lhs.altPhoneNumber == rhs.altPhoneNumber && lhs.state == rhs.state && lhs.zipCode == rhs.zipCode && lhs.isResidential == rhs.isResidential && lhs.tShopId == rhs.tShopId && lhs.alias == rhs.alias && lhs.updatedAt == rhs.updatedAt && lhs.createdAt == rhs.createdAt && lhs.isDefaultAddress == rhs.isDefaultAddress && lhs.isVerified == rhs.isVerified && lhs.verifiedAt == rhs.verifiedAt && lhs.identity == rhs.identity && lhs.companyName == rhs.companyName && lhs.metadata == rhs.metadata
     }
     
 }

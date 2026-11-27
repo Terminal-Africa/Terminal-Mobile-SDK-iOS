@@ -32,10 +32,9 @@ public class AddressRequest: Encodable {
     /// National Identification Number of the sender at the address. Only Nigerian sender addresses can be verified.
     public var nin: String?
     
-    /// The company's RC number for a Nigerian sender address. `nil` leaves the saved RC number as it is,
-    /// an empty string removes it (and the company name with it), and any other value replaces it.
-    /// A new RC number must have been verified by the Terminal apps before the API accepts it.
-    public var companyRcNumber: String?
+    /// The company a sender address ships as, typed by the customer (any country, at most 100 characters).
+    /// `nil` leaves the saved name as it is, an empty string removes it, and any other value replaces it.
+    public var companyName: String?
 
     /// Default initializer taking in the required parameters for the create address request
     /// - Parameters:
@@ -146,12 +145,12 @@ public class AddressRequest: Encodable {
         return self
     }
     
-    /// This function sets the company's RC number on a Nigerian sender address.
+    /// This function sets the company name on a sender address. It is printed on the waybill and commercial invoice and is never verified.
     /// - Parameters:
-    ///   - rcNumber: The RC number, trimmed before it is sent. Pass `""` to remove the saved RC number and company name; pass `nil` to leave them unchanged.
+    ///   - companyName: The company name, trimmed before it is sent. Pass `""` to remove the saved name; pass `nil` to leave it unchanged.
     @discardableResult
-    public func withCompanyRcNumber(_ rcNumber: String?) -> AddressRequest {
-        self.companyRcNumber = rcNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
+    public func withCompanyName(_ companyName: String?) -> AddressRequest {
+        self.companyName = companyName?.trimmingCharacters(in: .whitespacesAndNewlines)
         return self
     }
     
@@ -189,7 +188,7 @@ public class AddressRequest: Encodable {
         case zipCode = "zip"
         case altPhoneNumber = "alt_phone"
         case isResidential = "is_residential"
-        case companyRcNumber = "company_rc_number"
+        case companyName = "company_name"
     }
     
     private let PARAM_IS_RESIDENTIAL = "is_residential"
