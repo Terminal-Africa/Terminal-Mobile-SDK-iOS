@@ -6,6 +6,8 @@
 //
 
 public struct ShipmentMetadata: Decodable{
+    public let deliveryConfirmation: String?
+    public let signatureCharge: SignatureCharge?
     
     public let selectedRate: SelectedRate?
     public let tShopMetadata: TShopShipmentMetadata?
@@ -22,6 +24,8 @@ public struct ShipmentMetadata: Decodable{
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.deliveryConfirmation = try? container.decodeIfPresent(String.self, forKey: .deliveryConfirmation)
+        self.signatureCharge = try? container.decodeIfPresent(SignatureCharge.self, forKey: .signatureCharge)
         self.selectedRate = try? container.decodeIfPresent(SelectedRate.self, forKey: .selectedRate)
         self.tShopMetadata = try? container.decodeIfPresent(TShopShipmentMetadata.self, forKey: .tShopMetadata)
         self.dropOffLocation = try? container.decodeIfPresent(DropOffLocation.self, forKey: .dropOffLocation)
@@ -31,6 +35,8 @@ public struct ShipmentMetadata: Decodable{
     }
     
     enum CodingKeys: String, CodingKey {
+        case deliveryConfirmation = "delivery_confirmation"
+        case signatureCharge = "signature_charge"
         case selectedRate = "selected_rate"
         case tShopMetadata = "tshop_metadata"
         case dropOffLocation = "dropoff_data"
@@ -39,4 +45,11 @@ public struct ShipmentMetadata: Decodable{
         case additionalCharges = "additional_charges"
     }
     
+}
+
+public struct SignatureCharge: Decodable {
+    public let amount: Double
+    public let currency: Currency
+    public let base: Double
+    public let total: Double
 }

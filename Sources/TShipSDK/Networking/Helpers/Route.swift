@@ -60,6 +60,7 @@ enum Route {
     case multiParcelShipmentRates
     
     /// Route used to create shipment tasks, track status of shipments and retrieve information about shipments.
+    case proofOfDelivery(String)
     case shipments(String? = nil)
     
     /// Route used to track a shipment.
@@ -202,6 +203,8 @@ enum Route {
         case .multiParcelShipmentRates:
             return "/rates/multi/shipment"
             
+        case .proofOfDelivery(let shipmentId):
+            return "/shipments/\(shipmentId)/proof-of-delivery"
         case .shipments(let shipmentId):
             if let shipmentId = shipmentId {
                 return "/shipments/\(shipmentId)"

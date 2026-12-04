@@ -7,6 +7,7 @@ public class ArrangeShipmentRequest: Encodable {
     /// The unique id used to identify the shipment to arrange. If one is not set a new shipment will be created.
     public var shipmentId: String?
     
+    public var deliveryConfirmation: String?
     public var purchaseInsurance: Bool
     
     public var dropOffLocationId: String?
@@ -65,7 +66,13 @@ public class ArrangeShipmentRequest: Encodable {
         return self
     }
     
+    public func withSignatureRequired(_ required: Bool) -> ArrangeShipmentRequest {
+        deliveryConfirmation = required ? "signature" : "none"
+        return self
+    }
+
     private enum CodingKeys: String, CodingKey {
+        case deliveryConfirmation = "delivery_confirmation"
         case rateId = "rate_id"
         case shipmentId = "shipment_id"
         case purchaseInsurance = "purchase_insurance"

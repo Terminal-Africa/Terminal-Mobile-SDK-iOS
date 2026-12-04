@@ -190,7 +190,11 @@ class NetworkService {
                     completion(.failure(TShipSDKError.unknownError))
                     return
                 }
-                completion(.failure(TShipSDKError.serverError(response.message)))
+                if let code = response.code, code.hasPrefix("SIGNATURE_") || code.hasPrefix("POD_") {
+                    completion(.failure(TShipServiceError(code: code, message: response.message)))
+                } else {
+                    completion(.failure(TShipSDKError.serverError(response.message)))
+                }
             }else{
                 completion(.failure(TShipSDKError.unknownError))
             }

@@ -1,5 +1,9 @@
 /// Extensions for Shipments remote methods on TShipSDK
 public extension TShipSDK {
+    func getProofOfDelivery(shipmentId: String, completion: @escaping(Result<ProofOfDelivery, Error>) -> Void) {
+        shipmentsRemote.getProofOfDelivery(shipmentId: shipmentId, completion: completion)
+    }
+
     
     /// This function creates a Shipment on the TShip API.
     /// - Parameters:
