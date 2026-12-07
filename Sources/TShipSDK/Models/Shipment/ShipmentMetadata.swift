@@ -13,6 +13,15 @@ public struct ShipmentMetadata: Decodable{
     public let flaggedMetadata: ShipmentFlaggedMetadata?
     public let dutyPaymentLink: String?
     public let additionalCharges: ShipmentAdditionalCharges?
+    /// Terminal Express Domestic contract stored on the shipment, when the API copies it there.
+    public let terminalExpressDomestic: TerminalExpressDomestic?
+    
+    /// The Terminal Express Domestic contract for this shipment: the shipment's own copy,
+    /// else the one on the selected rate. Same lookup order as the web dashboard.
+    public var domesticContract: TerminalExpressDomestic? {
+        let contract = terminalExpressDomestic ?? selectedRate?.metadata?.terminalExpressDomestic
+        return contract?.isTerminalExpressDomestic == true ? contract : nil
+    }
     
 //    public init(tShopMetadata: TShopShipmentMetadata?) {
 //        self.tShopMetadata = tShopMetadata
@@ -28,6 +37,7 @@ public struct ShipmentMetadata: Decodable{
         self.flaggedMetadata = try? container.decodeIfPresent(ShipmentFlaggedMetadata.self, forKey: .flaggedMetadata)
         self.dutyPaymentLink = try? container.decodeIfPresent(String.self, forKey: .dutyPaymentLink)
         self.additionalCharges = try? container.decodeIfPresent(ShipmentAdditionalCharges.self, forKey: .additionalCharges)
+        self.terminalExpressDomestic = try? container.decodeIfPresent(TerminalExpressDomestic.self, forKey: .terminalExpressDomestic)
     }
     
     enum CodingKeys: String, CodingKey {
@@ -37,6 +47,7 @@ public struct ShipmentMetadata: Decodable{
         case flaggedMetadata = "flag"
         case dutyPaymentLink = "duty_payment_link"
         case additionalCharges = "additional_charges"
+        case terminalExpressDomestic = "terminal_express_domestic"
     }
     
 }
