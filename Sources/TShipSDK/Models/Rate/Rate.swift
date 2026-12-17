@@ -1,5 +1,6 @@
 /// Rate data model containing details about a rate.
 public struct Rate: Decodable {
+    public let signatureAddon: SignatureAddon?
     
     /// The cost of shipping with this Rate.
     public let amount: Double?
@@ -72,6 +73,7 @@ public struct Rate: Decodable {
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        signatureAddon = try? container.decodeIfPresent(SignatureAddon.self, forKey: .signatureAddon)
         amount = try? container.decodeIfPresent(Double.self, forKey: .amount)
         carrierLogo = try? container.decodeIfPresent(String.self, forKey: .carrierLogo)
         carrierName = try? container.decodeIfPresent(String.self, forKey: .carrierName)
@@ -122,7 +124,33 @@ public struct Rate: Decodable {
         case supportsDuty = "supports_duty"
         case requiresDuty = "requires_duty"
         case requiresSenderVerification = "requires_sender_verification"
+        case signatureAddon = "signature_addon"
         case amount, currency, breakdown, metadata, type
     }
     
+}
+
+public struct SignatureAddon: Decodable {
+    public let available: Bool
+    public let amount: Double?
+    public let currency: Currency?
+    public let reason: String?
+    /// When the price was set; booking reprices a quote older than 24 hours.
+    public let pricedAt: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case available, amount, currency, reason
+        case pricedAt = "priced_at"
+    }
+}
+
+/// The signature price of one saved rate, from `GET /v1/rates/:rate_id/signature`.
+public struct RateSignature: Decodable {
+    public let rateId: String
+    public let signatureAddon: SignatureAddon
+
+    private enum CodingKeys: String, CodingKey {
+        case rateId = "rate_id"
+        case signatureAddon = "signature_addon"
+    }
 }

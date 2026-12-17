@@ -58,8 +58,12 @@ enum Route {
     
     /// Route for getting rates for a multi-parcel shipment.
     case multiParcelShipmentRates
+
+    /// Route for pricing the signature option of one saved rate.
+    case rateSignature(String)
     
     /// Route used to create shipment tasks, track status of shipments and retrieve information about shipments.
+    case proofOfDelivery(String)
     case shipments(String? = nil)
     
     /// Route used to track a shipment.
@@ -201,7 +205,12 @@ enum Route {
             
         case .multiParcelShipmentRates:
             return "/rates/multi/shipment"
+
+        case .rateSignature(let rateId):
+            return "/rates/\(rateId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? rateId)/signature"
             
+        case .proofOfDelivery(let shipmentId):
+            return "/shipments/\(shipmentId)/proof-of-delivery"
         case .shipments(let shipmentId):
             if let shipmentId = shipmentId {
                 return "/shipments/\(shipmentId)"

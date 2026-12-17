@@ -1,5 +1,12 @@
 /// Remote class that provides functions to make requests to the shipments route.
 class ShipmentsRemote: NetworkService {
+    func getProofOfDelivery(shipmentId: String, completion: @escaping(Result<ProofOfDelivery, Error>) -> Void) {
+        self.request(route: Route.proofOfDelivery(shipmentId), method: Method.get, runCompletionOnUIThread: true) {
+            (result: Result<GenericTShipResponse<ProofOfDeliveryResponse>, Error>) in
+            completion(result.map { $0.data.proofOfDelivery })
+        }
+    }
+
     
     /// This creates a Shipment on the TShip API.
     /// - Parameters:

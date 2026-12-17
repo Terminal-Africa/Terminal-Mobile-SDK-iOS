@@ -34,3 +34,10 @@ enum TShipSDKError: LocalizedError {
         }
     }
 }
+
+/// A server error whose code callers can use without parsing its display message.
+public struct TShipServiceError: LocalizedError {
+    public let code: String
+    public let message: String
+    public var errorDescription: String? { message }
+}

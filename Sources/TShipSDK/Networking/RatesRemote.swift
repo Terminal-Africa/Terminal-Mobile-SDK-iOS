@@ -19,6 +19,14 @@ class RatesRemote: NetworkService {
         }
     }
     
+    /// Prices the signature option for one saved rate.
+    func getRateSignature(rateId: String, runCompletionOnUIThread: Bool, completion: @escaping(Result<RateSignature, Error>) -> Void) {
+        self.request(route: Route.rateSignature(rateId), method: Method.get, runCompletionOnUIThread: runCompletionOnUIThread) {
+            (result: Result<GenericTShipResponse<RateSignature>, Error>) in
+            completion(result.map { $0.data })
+        }
+    }
+
     func getRatesForMultiParcelShipment(request: GetRatesForMultiParcelShipmentRequest, runCompletionOnUIThread: Bool, completion: @escaping(Result<[Rate], Error>) -> Void){
         self.request(route: Route.multiParcelShipmentRates, method: Method.post, requestBody: request.toDict(),runCompletionOnUIThread: runCompletionOnUIThread) {
             (result: Result<GenericTShipResponse<[Rate]>, Error>) in
