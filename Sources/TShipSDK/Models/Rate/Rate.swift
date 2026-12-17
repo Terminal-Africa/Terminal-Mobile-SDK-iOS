@@ -135,4 +135,22 @@ public struct SignatureAddon: Decodable {
     public let amount: Double?
     public let currency: Currency?
     public let reason: String?
+    /// When the price was set; booking reprices a quote older than 24 hours.
+    public let pricedAt: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case available, amount, currency, reason
+        case pricedAt = "priced_at"
+    }
+}
+
+/// The signature price of one saved rate, from `GET /v1/rates/:rate_id/signature`.
+public struct RateSignature: Decodable {
+    public let rateId: String
+    public let signatureAddon: SignatureAddon
+
+    private enum CodingKeys: String, CodingKey {
+        case rateId = "rate_id"
+        case signatureAddon = "signature_addon"
+    }
 }

@@ -30,4 +30,19 @@ final class SignatureDeliveryTests: XCTestCase {
             from: Data(#"{"status":false,"message":"Fetch rates again","code":"SIGNATURE_PRICE_CHANGED"}"#.utf8))
         XCTAssertEqual(response.code, "SIGNATURE_PRICE_CHANGED")
     }
+
+    func testRateSignatureDecodesThePriceForOneSavedRate() throws {
+        let data = Data(#"{"rate_id":"RT-UPS","signature_addon":{"available":true,"amount":513.6,"currency":"NGN","priced_at":"2026-12-17T09:00:00.000Z","basis":"published"}}"#.utf8)
+        let quote = try JSONDecoder().decode(RateSignature.self, from: data)
+        XCTAssertEqual(quote.rateId, "RT-UPS")
+        XCTAssertEqual(quote.signatureAddon.amount, 513.6)
+        XCTAssertEqual(quote.signatureAddon.pricedAt, "2026-12-17T09:00:00.000Z")
+        let unavailable = try JSONDecoder().decode(RateSignature.self,
+            from: Data(#"{"rate_id":"RT-X","signature_addon":{"available":false,"reason":"service_not_returned"}}"#.utf8))
+        XCTAssertFalse(unavailable.signatureAddon.available)
+        XCTAssertEqual(unavailable.signatureAddon.reason, "service_not_returned")
+    }
+    func testRateSignatureRouteEscapesTheRateId() {
+        XCTAssertEqual(Route.rateSignature("RT-1").description, "/rates/RT-1/signature")
+    }
 }
